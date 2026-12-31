@@ -305,6 +305,9 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      console.info('[KEY114 performance]',result);
      try{sessionStorage.setItem('k114:perf:last',JSON.stringify(result));}catch(_){}
    }
+   /* v17.8.30 문자 공유로 열렸으면: 접수 화면이 준비된 뒤 받은 문자를 한 번만 넘김 (빠른 접수에서만) */
+   function shareAsk(){try{if(selected.mode!=='quick'||!selected.netAdmin)return;const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({k114shareGet:1});}catch(_){}}
+   try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.k114shared!=='string'||!m.k114shared||!peer||!ready||selected.mode!=='quick')return;try{peer.postMessage({k114share:m.k114shared.slice(0,2000)},peerOrigin);}catch(_){}});}catch(_){}
    window.addEventListener('message',e=>{
      if(!fromApp(e))return;
      const m=e.data;
@@ -315,7 +318,7 @@ if(window.top!==window.self||location.origin!==origin||!selected.ok||selected.tr
      if(m==='k114ready'){
        if((selected.netAdmin||selected.netDriver||selected.netPublic)&&(!peer||peer!==e.source||peerOrigin!==e.origin))return;
        if(peer&&(peer!==e.source||peerOrigin!==e.origin))return;
-       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();}return;
+       peer=e.source;peerOrigin=e.origin;if(!ready){ready=true;stopSplash();reportPerf();shareAsk();}return;
      }
      if(!peer||e.source!==peer||e.origin!==peerOrigin||!m||typeof m!=='object')return;
      // v16.7.4 home message is a navigation hint only, not proof of authentication.
